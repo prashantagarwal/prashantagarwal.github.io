@@ -13,7 +13,7 @@ const page = f => { const c = document.createElement('canvas'); c.width = 2896; 
 const ROAD = [[20, .2, 12.8, -6, -18], [4, .4, 10.4, -8, -16], [-10, .7, 8, -5, -12.5], [-26, .2, 6, 1, -8], [-42, -1.4, 5.1, 3, -5], [-60, -2.2, 4.9, 2, -3], [-78, -1.2, 5.3, 1, -1.5], [-92, 0, 6.4, 0, 0], [-103, 0, WINDOW, 0, 0], [-112, 0, WINDOW + .08, 0, -1]], END = 20.8, HZ = 120;
 const SPEED = t => ease(t, .7, 4) * (1 - ease(t, 11.6, 16.6)), RUN = (() => { const o = [0]; for (let i = 1; i <= END * HZ; i++) o.push(o[i - 1] + SPEED(i / HZ)); return o.map(v => 18.5 - v / o.at(-1) * (18.5 - FRONT + 1.1)); })();
 const road = t => { const z = RUN[Math.min(RUN.length - 1, Math.round(t * HZ))]; let i = 0; while (i < ROAD.length - 2 && ROAD[i + 1][0] > z) i++; const a = ROAD[i], b = ROAD[i + 1], u = clamp((a[0] - z) / (a[0] - b[0])); return [mix(a[1], b[1], u), mix(a[2], b[2], u), z, mix(a[3], b[3], u), mix(a[4], b[4], u)]; };
-start().catch(e => { console.error(e); root.classList.add('plain'); S_.pictures(); S_.opened(); });
+start().catch(e => { console.error(e); tell(e.message === 'no WebGL2' ? '/film-not-supported' : '/film-crashed'); root.classList.add('plain'); S_.pictures(); S_.opened(); });
 async function start() {
   const B = board($('c'), small); if (!B) throw Error('no WebGL2');
   const serif = '"Times New Roman",Tinos,"Liberation Serif",serif', Z = small ? 1.42 : 1.36;
@@ -73,7 +73,7 @@ async function start() {
     $('desk').hidden = !looking; if (looking && !phone) for (const [id, x, y, z, dx] of [['in', GLASS.x, GLASS.y - GLASS.h / 2 - .06, GLASS.z, -.5], ['lamp', spots.lamp.x - .02, DESK + .47, spots.lamp.z, -.5], ['print', spots.printer.x, DESK + .56, spots.printer.z, -.5]]) { const p = see([x, y, z]), o = $(id), w = o.offsetWidth; o.style.transform = `translate(${clamp(p[0] + dx * w, 12, W - w - 12)}px,${clamp(p[1] - 22, 8, H - 52)}px)`; }
     $('skip').classList.toggle('gone', !going || T > 15.2); $('again').hidden = calm; B.frame(L, P, D); return C;
   }
-  B.hatch().then(() => { ready = Math.max(ready, 1); }).catch(console.error); (small ? [0, 1, 2].reduce((p, i) => p.then(() => B.sheetOf(i)), Promise.resolve()) : Promise.all([0, 1, 2].map(B.sheetOf))).then(() => { const T0 = T; for (const t of [7, 14, 17]) { T = t; draw(0, 0); } T = T0; draw(clock, 0); ready = 2; }).catch(e => { console.error(e); failed = true; land(true); }).then(S_.pictures);
+  B.hatch().then(() => { ready = Math.max(ready, 1); }).catch(console.error); (small ? [0, 1, 2].reduce((p, i) => p.then(() => B.sheetOf(i)), Promise.resolve()) : Promise.all([0, 1, 2].map(B.sheetOf))).then(() => { const T0 = T; for (const t of [7, 14, 17]) { T = t; draw(0, 0); } T = T0; draw(clock, 0); ready = 2; }).catch(e => { console.error(e); tell('/film-drawings-failed'); failed = true; land(true); }).then(S_.pictures);
   const ft = [], js = [], readout = timing && document.body.appendChild(el('div', { id: 'f' })); let tick = 0, clock = 0, even = .016;
   const keep = pace(SHARP.length - 1, l => { level = l; size(); });
   function loop(n) { requestAnimationFrame(loop); const raw = (n - now) / 1000, dt = clamp(raw, 0, .05); now = n; even += (dt - even) * .12; clock += even; if (document.hidden) return; if (going && ready === 2 && T > 1.3 && T < END) keep(raw);

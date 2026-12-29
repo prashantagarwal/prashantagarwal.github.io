@@ -4,7 +4,8 @@ import { FACETS, W3, H3 } from './gl.js';
 export const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
 // what people do here, sent as page views because Vercel's free plan has no custom events. Each step counts once a visit. No cookies
 const told = new Set(); export const tell = path => { if (!told.has(path)) { told.add(path); window.va?.('pageview', { route: path, path }); } };
-if (location.hostname === 'heyprashant.com') { window.va = function () { (window.vaq ||= []).push(arguments); }; document.head.append(el('script', { src: '/_vercel/insights/script.js' })); }
+if (location.hostname === 'heyprashant.com') { window.va = function () { (window.vaq ||= []).push(arguments); }; document.head.append(el('script', { src: '/_vercel/insights/script.js', 'data-disable-auto-track': '1' })); }
+tell('/');
 const out = (text, href, cls = '') => el('a', { href, target: '_blank', rel: 'me noopener', className: cls }, text);
 const h2 = (id, text) => el('h2', { id: id + '-h' }, text), part = (id, title, ...kids) => { const s = el('section', { id }, h2(id, title), ...kids); s.setAttribute('aria-labelledby', id + '-h'); return s; };
 
