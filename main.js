@@ -1,7 +1,7 @@
 import { board, V, Q, W3, H3 } from './gl.js';
 import { pace } from './pace.js';
 import { me, cv, printing } from './content.js';
-import { site, el, cover, LEAN } from './site.js';
+import { site, el, tell, cover, LEAN } from './site.js';
 import { look, GLASS, LAMP, DESK, WALL, WINDOW, FRONT, spots } from './world.js';
 const $ = id => document.getElementById(id), root = document.documentElement, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); }, mix = (a, b, t) => a + (b - a) * t;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, film = location.hash === '#film', timing = location.hash === '#fps';
@@ -13,7 +13,7 @@ const page = f => { const c = document.createElement('canvas'); c.width = 2896; 
 const ROAD = [[20, .2, 12.8, -6, -18], [4, .4, 10.4, -8, -16], [-10, .7, 8, -5, -12.5], [-26, .2, 6, 1, -8], [-42, -1.4, 5.1, 3, -5], [-60, -2.2, 4.9, 2, -3], [-78, -1.2, 5.3, 1, -1.5], [-92, 0, 6.4, 0, 0], [-103, 0, WINDOW, 0, 0], [-112, 0, WINDOW + .08, 0, -1]], END = 20.8, HZ = 120;
 const SPEED = t => ease(t, .7, 4) * (1 - ease(t, 11.6, 16.6)), RUN = (() => { const o = [0]; for (let i = 1; i <= END * HZ; i++) o.push(o[i - 1] + SPEED(i / HZ)); return o.map(v => 18.5 - v / o.at(-1) * (18.5 - FRONT + 1.1)); })();
 const road = t => { const z = RUN[Math.min(RUN.length - 1, Math.round(t * HZ))]; let i = 0; while (i < ROAD.length - 2 && ROAD[i + 1][0] > z) i++; const a = ROAD[i], b = ROAD[i + 1], u = clamp((a[0] - z) / (a[0] - b[0])); return [mix(a[1], b[1], u), mix(a[2], b[2], u), z, mix(a[3], b[3], u), mix(a[4], b[4], u)]; };
-start().catch(e => { console.error(e); root.classList.add('plain'); S_.pictures(); });
+start().catch(e => { console.error(e); root.classList.add('plain'); S_.pictures(); S_.opened(); });
 async function start() {
   const B = board($('c'), small); if (!B) throw Error('no WebGL2');
   const serif = '"Times New Roman",Tinos,"Liberation Serif",serif', Z = small ? 1.42 : 1.36;
@@ -26,16 +26,16 @@ async function start() {
     const w = phone ? Math.min(W * .5, H * .5) : Math.min(H * .45, W * .28), h = w / GR; far = { x: W / 2 - w / 2, y: H * (phone ? .46 : .53) - h / 2, w, h };
     Object.assign(screen_.style, { left: full.x + 'px', top: full.y + 'px', width: full.w + 'px', height: full.h + 'px' }); screen_.style.setProperty('--sh', full.h + 'px'); root.classList.toggle('phone', phone); if (phone) for (const o of document.querySelectorAll('.spot')) o.style.transform = ''; track = film_(); }; addEventListener('resize', size); size();
   // ---- the clock starts with a click
-  let T = 0, going = false, now = 0, idle = 0, arrived = false, back = false, away = 0, lampTo = 0, lamp = 0, over = 0, hit = 0, jump = false, ready = 0, failed = false, skipTo = 0; const ptr = { x: 0, y: 0, px: -1, py: -1 }, steer = { x: 0, y: 0 }, hold = { x: 0, on: false }, hot = new Float32Array(6);
-  const fly = () => { if (!going) { going = true; $('fold').classList.add('gone'); $('c').style.cursor = ''; } }, land = now_ => { fly(); if (now_) { T = END; S_.pictures(); } else skipTo = 15.2; };
-  $('fold').onclick = e => { jump = e.detail === 0; fly(); }; $('skip').onclick = e => { jump = e.detail === 0; land(); };
+  let T = 0, going = false, now = 0, idle = 0, arrived = false, opened = false, back = false, away = 0, lampTo = 0, lamp = 0, over = 0, hit = 0, jump = false, ready = 0, failed = false, skipTo = 0; const ptr = { x: 0, y: 0, px: -1, py: -1 }, steer = { x: 0, y: 0 }, hold = { x: 0, on: false }, hot = new Float32Array(6);
+  const fly = () => { if (!going) { going = true; tell('/1-folded-the-cv'); $('fold').classList.add('gone'); $('c').style.cursor = ''; } }, land = now_ => { fly(); if (now_) { T = END; S_.pictures(); } else skipTo = 15.2; };
+  $('fold').onclick = e => { jump = e.detail === 0; fly(); }; $('skip').onclick = e => { tell('/click-skip'); jump = e.detail === 0; land(); };
   for (const n of ['wheel', 'touchmove']) addEventListener(n, e => { if (T < END && (n === 'touchmove' || Math.abs(e.deltaY) > 4)) fly(); }, { passive: true }); addEventListener('keydown', e => { if (!going && ['ArrowDown', 'PageDown', ' '].includes(e.key) && e.target === document.body) { e.preventDefault(); fly(); } });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr.x = e.clientX / W * 2 - 1; ptr.y = 1 - e.clientY / H * 2; ptr.px = e.clientX; ptr.py = e.clientY; } else if (hold.on) { const d = (e.clientX - hold.x) / W; hold.x = e.clientX; ptr.x = clamp(ptr.x + d * 3, -1, 1); } }, { passive: true }); addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { hold.on = true; hold.x = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { hold.on = false; });
-  $('again').onclick = flyAgain = () => { if (calm) return; shut(); back = false; away = 0; screen_.scrollTop = 0; T = 0; skipTo = 0; going = false; $('fold').classList.remove('gone'); $('fold').focus({ preventScroll: true }); };
-  stepBack = () => { back = true; shut(); setTimeout(() => $('in').focus({ preventScroll: true }), 60); }; const comeIn = () => { back = false; shut(); screen_.focus({ preventScroll: true }); };
+  $('again').onclick = flyAgain = () => { if (calm) return; tell('/click-fly-again'); shut(); back = false; away = 0; screen_.scrollTop = 0; T = 0; skipTo = 0; going = false; $('fold').classList.remove('gone'); $('fold').focus({ preventScroll: true }); };
+  stepBack = () => { tell('/click-look-around'); back = true; shut(); setTimeout(() => $('in').focus({ preventScroll: true }), 60); }; const comeIn = () => { back = false; shut(); screen_.focus({ preventScroll: true }); };
   $('in').onclick = comeIn;
   // ---- things on the desk
-  const shut = () => { $('card').hidden = true; }, print = () => { $('card').hidden = !$('card').hidden; }, light = () => { lampTo = lampTo ? 0 : 1; $('lamp').setAttribute('aria-pressed', !!lampTo); };
+  const shut = () => { $('card').hidden = true; }, print = () => { tell('/click-printer'); $('card').hidden = !$('card').hidden; }, light = () => { tell('/click-lamp'); lampTo = lampTo ? 0 : 1; $('lamp').setAttribute('aria-pressed', !!lampTo); };
   $('card').append(el('h2', {}, printing[0]), el('p', {}, printing[1])); $('print').onclick = print; $('lamp').onclick = light; addEventListener('keydown', e => { if (e.key !== 'Escape' || !arrived) return; if (!$('card').hidden) shut(); else back ? comeIn() : stepBack(); });
   for (const [id, n] of [['in', 1], ['lamp', 2], ['print', 3]]) { $(id).onpointerenter = $(id).onfocus = () => { over = n; }; $(id).onpointerleave = $(id).onblur = () => { over = 0; }; }
   $('c').addEventListener('click', () => { if (!going) return fly(); if (arrived && back) ({ 1: comeIn, 2: light, 3: print }[hit] ?? shut)(); });
@@ -64,7 +64,7 @@ async function start() {
       let q = Q.mul(Q.axis(X, ease(T, .1, .7) * -.18), Q.axis(Y, ease(T, .1, 1) * .22)); q = Q.slerp(q, Q.mul(Q.mul(Q.axis(Zx, -bank * 1.2), Q.axis(Y, mix(-.14, -.12, go) - bank)), Q.axis(X, mix(-1.12, -.98, go) + steer.y * .06 * (1 - go))), off); q = Q.mul(q, Q.axis(Y, off * (Math.sin(t * .6) * .035 - bank * 1.3) * (1 - go))); q = Q.slerp(q, Q.axis(Zx, LEAN), un);
       P = { fold: [Math.min(fo[0] + lift * .06, 1) * (1 - ease(un, .5, 1)), fo[1] * (1 - ease(un, .32, .85)), fo[2] * (1 - ease(un, .12, .6)), fo[3] * (1 - ease(un, 0, .32))], q, at: [(px / W * 2 - 1) * z * A / cot, (1 - py / H * 2) * z / cot, -z], pj: [cot / A, cot], map: front, flat: Math.max(1 - ease(T, .1, .7), un), open: ease(T, 17.2, 18.4) }; D.inside = ease(T, 18.0, 18.4);
     }
-    const done = T >= END - .05; if (done !== arrived) { arrived = done; if (done) { if (jump) { jump = false; screen_.focus({ preventScroll: true }); } } else { back = false; shut(); } }
+    const done = T >= END - .05; if (done !== arrived) { arrived = done; if (done) { if (!opened) { opened = true; S_.opened(); } if (jump) { jump = false; screen_.focus({ preventScroll: true }); } } else { back = false; shut(); } }
     // ---- the real page, exactly on the drawn glass
     const seen = ease(T, 20.0, 20.6) * (phone ? ease(near, .9, 1) : 1), live = arrived && !back && near > .97; screen_.style.opacity = seen; screen_.style.visibility = seen > 0 ? 'visible' : 'hidden'; screen_.classList.toggle('live', live); screen_.inert = !live; screen_.style.transform = near > .9995 ? '' : `translate(${scr.x - full.x}px,${scr.y - full.y}px) scale(${scr.w / full.w},${scr.h / full.h})`;
     // ---- a step back from the screen

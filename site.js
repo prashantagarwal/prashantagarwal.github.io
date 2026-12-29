@@ -2,6 +2,9 @@
 import { me, work, hello } from './content.js';
 import { FACETS, W3, H3 } from './gl.js';
 export const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v); e.append(...kids); return e; };
+// what people do here, sent as page views because Vercel's free plan has no custom events. Each step counts once a visit. No cookies
+const told = new Set(); export const tell = path => { if (!told.has(path)) { told.add(path); window.va?.('pageview', { route: path, path }); } };
+if (location.hostname === 'heyprashant.com') { window.va = function () { (window.vaq ||= []).push(arguments); }; document.head.append(el('script', { src: '/_vercel/insights/script.js' })); }
 const out = (text, href, cls = '') => el('a', { href, target: '_blank', rel: 'me noopener', className: cls }, text);
 const h2 = (id, text) => el('h2', { id: id + '-h' }, text), part = (id, title, ...kids) => { const s = el('section', { id }, h2(id, title), ...kids); s.setAttribute('aria-labelledby', id + '-h'); return s; };
 
@@ -27,11 +30,13 @@ export function site(root, { back, again }) {
   const work_ = 'Pencil drawing: small robots on the clouds at dawn, folding, checking and launching paper planes. One is asleep.', dawn = tall ? scene('dawn-tall', 852, 980, work_, 'M600 350C690 325 740 270 800 205S880 130 930 100') : scene('dawn', 1453, 556, work_, 'M1000 205C1090 180 1150 175 1230 130S1390 50 1500 20'), dusk = scene('dusk', 1462, 594, 'Pencil drawing: the same robots at dusk, sitting side by side on a cloud, waving as one paper plane glides past the moon.');
   const home = el('section', { id: 'home' }, el('div', { className: 'intro' }, el('h1', {}, me.name), el('p', {}, me.intro)), dawn.box);
   const jobs = part('work', work.title, el('p', { className: 'lead' }, work.lead), ...work.rows.map(row));
-  const bye = part('hello', 'Say hello', el('div', { className: 'bye' }, el('ul', {}, ...hello.map(([a, h, who]) => { const l = out('', h); l.append(el('span', {}, a), el('b', {}, who)); return el('li', {}, l); })), el('p', { className: 'ends' }, el('button', { type: 'button', onclick: back }, 'Look around my desk'), el('button', { type: 'button', onclick: again }, 'Fly in again'))), dusk.box);
+  const bye = part('hello', 'Say hello', el('div', { className: 'bye' }, el('ul', {}, ...hello.map(([a, h, who]) => { const l = out('', h); l.append(el('span', {}, a), el('b', {}, who)); l.onclick = () => tell('/click-' + a.toLowerCase()); return el('li', {}, l); })), el('p', { className: 'ends' }, el('button', { type: 'button', onclick: back }, 'Look around my desk'), el('button', { type: 'button', onclick: again }, 'Fly in again'))), dusk.box);
   root.replaceChildren(bar, home, jobs, bye);
   const fold = () => { const w = root.clientWidth, h = home.offsetHeight + bar.offsetHeight; if (!w) return; home.querySelector('.folds')?.remove(); home.insertAdjacentHTML('afterbegin', facets(w, h, WHITE)); home.firstChild.style.cssText = `top:${-bar.offsetHeight}px;height:${h}px`; }; new ResizeObserver(fold).observe(root); fold();
   root.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); show(a.hash.slice(1)); });
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, show = (id, now) => { const s = id && root.querySelector('#' + CSS.escape(id)); if (!s) return false; if (root.scrollHeight > root.clientHeight + 4) root.scrollTo({ top: (s.getBoundingClientRect().top - root.getBoundingClientRect().top) * root.offsetHeight / root.getBoundingClientRect().height + root.scrollTop - bar.offsetHeight + (id === 'home' ? 0 : 1), behavior: quiet || now ? 'instant' : 'smooth' }); else s.scrollIntoView(); return true; };
   const mark = () => { let on = ''; for (const s of root.querySelectorAll('section')) if (s.offsetTop - root.scrollTop < root.clientHeight * .45) on = s.id; for (const a of nav.children) a.hash === '#' + on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }; root.addEventListener('scroll', mark, { passive: true });
-  return { show, bar, pictures() { dawn.show(); dusk.show(); } };
+  // a row counts as read once its heading has been on screen for a second, so scrolling straight past doesn't count
+  const opened = () => { tell('/2-reached-portfolio'); const io = new IntersectionObserver(es => { for (const { target: h, isIntersecting } of es) { clearTimeout(h.wait); if (isIntersecting) h.wait = setTimeout(tell, 1000, h.step); } }, { rootMargin: '0px 0px -25% 0px' }); [...jobs.querySelectorAll('h3'), bye.querySelector('h2')].forEach((h, i) => { h.step = i < work.rows.length ? `/${i + 3}-read-${work.rows[i][0].toLowerCase()}` : `/${i + 3}-reached-hello`; io.observe(h); }); };
+  return { show, bar, opened, pictures() { dawn.show(); dusk.show(); } };
 }
