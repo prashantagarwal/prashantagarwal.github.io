@@ -5,7 +5,6 @@ import { site, el, cover, LEAN } from './site.js';
 import { look, GLASS, LAMP, DESK, WALL, WINDOW, FRONT, spots } from './world.js';
 const $ = id => document.getElementById(id), root = document.documentElement, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t, a, b) => { t = clamp((t - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); }, mix = (a, b, t) => a + (b - a) * t;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, film = location.hash === '#film', timing = location.hash === '#fps';
-const remember = v => { try { return timing ? null : v ? localStorage.setItem('flight', v) : localStorage.getItem('flight'); } catch { return null; } };
 if (matchMedia('(pointer: coarse)').matches) $('fold').textContent = 'Tap to fold it';
 let stepBack = () => {}, flyAgain = () => {}; const screen_ = $('site'), S_ = site(screen_, { back: () => stepBack(), again: () => flyAgain() });
 const wrap = (x, s, w) => { const o = []; let l = ''; for (const a of s.split(' ')) { if (x.measureText(l + ' ' + a).width > w && l) { o.push(l); l = a; } else l = l ? l + ' ' + a : a; } o.push(l); return o; };
@@ -40,7 +39,7 @@ async function start() {
   $('card').append(el('h2', {}, printing[0]), el('p', {}, printing[1])); $('print').onclick = print; $('lamp').onclick = light; addEventListener('keydown', e => { if (e.key !== 'Escape' || !arrived) return; if (!$('card').hidden) shut(); else back ? comeIn() : stepBack(); });
   for (const [id, n] of [['in', 1], ['lamp', 2], ['print', 3]]) { $(id).onpointerenter = $(id).onfocus = () => { over = n; }; $(id).onpointerleave = $(id).onblur = () => { over = 0; }; }
   $('c').addEventListener('click', () => { if (!going) return fly(); if (arrived && back) ({ 1: comeIn, 2: light, 3: print }[hit] ?? shut)(); });
-  if (film || calm || S_.show(location.hash.slice(1), true) || remember()) land(true);
+  if (film || calm || S_.show(location.hash.slice(1), true)) land(true);
   const X = [1, 0, 0], Y = [0, 1, 0], Zx = [0, 0, 1], cot = 1 / Math.tan(.2618);
   function shot(T, near) {
     const k = road(T), turn = ease(T, 14.6, 17.9), w = far.w * (full.w / far.w) ** near, s = w / GLASS.w, m = Math.abs(full.w - far.w) < 1 ? near : (w - far.w) / (full.w - far.w), sx = mix(far.x + far.w / 2, full.x + full.w / 2, m), sy = mix(far.y + far.h / 2, full.y + full.h / 2, m);
@@ -65,7 +64,7 @@ async function start() {
       let q = Q.mul(Q.axis(X, ease(T, .1, .7) * -.18), Q.axis(Y, ease(T, .1, 1) * .22)); q = Q.slerp(q, Q.mul(Q.mul(Q.axis(Zx, -bank * 1.2), Q.axis(Y, mix(-.14, -.12, go) - bank)), Q.axis(X, mix(-1.12, -.98, go) + steer.y * .06 * (1 - go))), off); q = Q.mul(q, Q.axis(Y, off * (Math.sin(t * .6) * .035 - bank * 1.3) * (1 - go))); q = Q.slerp(q, Q.axis(Zx, LEAN), un);
       P = { fold: [Math.min(fo[0] + lift * .06, 1) * (1 - ease(un, .5, 1)), fo[1] * (1 - ease(un, .32, .85)), fo[2] * (1 - ease(un, .12, .6)), fo[3] * (1 - ease(un, 0, .32))], q, at: [(px / W * 2 - 1) * z * A / cot, (1 - py / H * 2) * z / cot, -z], pj: [cot / A, cot], map: front, flat: Math.max(1 - ease(T, .1, .7), un), open: ease(T, 17.2, 18.4) }; D.inside = ease(T, 18.0, 18.4);
     }
-    const done = T >= END - .05; if (done !== arrived) { arrived = done; if (done) { remember('1'); if (jump) { jump = false; screen_.focus({ preventScroll: true }); } } else { back = false; shut(); } }
+    const done = T >= END - .05; if (done !== arrived) { arrived = done; if (done) { if (jump) { jump = false; screen_.focus({ preventScroll: true }); } } else { back = false; shut(); } }
     // ---- the real page, exactly on the drawn glass
     const seen = ease(T, 20.0, 20.6) * (phone ? ease(near, .9, 1) : 1), live = arrived && !back && near > .97; screen_.style.opacity = seen; screen_.style.visibility = seen > 0 ? 'visible' : 'hidden'; screen_.classList.toggle('live', live); screen_.inert = !live; screen_.style.transform = near > .9995 ? '' : `translate(${scr.x - full.x}px,${scr.y - full.y}px) scale(${scr.w / full.w},${scr.h / full.h})`;
     // ---- a step back from the screen
