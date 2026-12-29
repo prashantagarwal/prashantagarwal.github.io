@@ -13,7 +13,7 @@ export const work = {
     ['Lately', 'Learning', 'From using models to training them', 'What has my attention now is model fine-tuning, RL environments and RL fine-tuning.'],
   ],
 };
-export const hello = [['LinkedIn', 'https://www.linkedin.com/in/prashantagrawal1', 'prashantagrawal1'], ['X', 'https://x.com/prshntagrwl', '@prshntagrwl'], ['GitHub', 'https://github.com/prashantagarwal', 'prashantagarwal'], ['Medium', 'https://medium.com/@prashantagarwal272/an-engineers-guide-to-product-management-f9c7b7758cad', 'An engineer’s guide to product management']];
+export const hello = [['LinkedIn', 'https://www.linkedin.com/in/prashantagrawal1', 'prashantagrawal1'], ['X', 'https://x.com/prshntagrwl', '@prshntagrwl'], ['GitHub', 'https://github.com/prashantagarwal', 'prashantagarwal'], ['Medium', 'https://medium.com/@prashantagarwal272', '@prashantagarwal272']];
 export const printing = ['What’s printing', 'My Bambu Lab P2S, partway through a copy of the plane you came in on.'];
 // The page everyone lands on. Kept plain on purpose.
 export const cv = { contact: 'x.com/prshntagrwl   ·   github.com/prashantagarwal', parts: [
@@ -22,5 +22,4 @@ export const cv = { contact: 'x.com/prshntagrwl   ·   github.com/prashantagarwa
     ['Postman, Engineer to PM, Product-Led Growth', 'There from the early days to $100 million ARR. Owned onboarding, activation and engagement.'],
     ['WebEngage, Front-end engineer', 'Helped build the omni-channel dashboard. Led the group that introduced web push.']]],
   ['Learning now', [['', 'Model fine-tuning, RL environments, RL fine-tuning.']]],
-  ['Writing', [['An engineer’s guide to product management', 'Medium']]],
   ['Education', [['', 'B.Tech, Computer Science']]] ] };

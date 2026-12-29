@@ -17,9 +17,9 @@ const road = t => { const z = RUN[Math.min(RUN.length - 1, Math.round(t * HZ))];
 start().catch(e => { console.error(e); root.classList.add('plain'); S_.pictures(); });
 async function start() {
   const B = board($('c'), small); if (!B) throw Error('no WebGL2');
-  const serif = '"Times New Roman",Tinos,"Liberation Serif",serif', Z = small ? 1.42 : 1;
+  const serif = '"Times New Roman",Tinos,"Liberation Serif",serif', Z = small ? 1.42 : 1.36;
   const front = B.page(page(x => { let y = 170; const px = (w, n) => `${w} ${n * Z}px ${serif}`, t = (s, f, dy) => { x.font = f; for (const l of wrap(x, s, 1148)) { x.fillText(l, 150, y); y += dy * Z; } }; x.textAlign = 'center'; x.font = px(700, 70); x.fillText(me.name, 724, y); y += 58 * Z; x.font = px(400, 37); x.fillText(me.line, 724, y); y += 46 * Z; x.fillText(small ? 'x.com/prshntagrwl' : cv.contact, 724, y); y += 70 * Z; x.textAlign = 'left';
-    for (const [h, rows] of cv.parts) { x.font = px(700, 36); x.fillText(h.toUpperCase(), 150, y); y += 16; x.fillRect(150, y, 1148, 2); y += 48; for (const [a, b] of rows) { if (a) t(a, px(700, 37), 46); if (b && !(small && h === 'Writing')) t(b, px(400, 36), 46); y += 20; } y += 36; } }));
+    for (const [h, rows] of cv.parts) { x.font = px(700, 36); x.fillText(h.toUpperCase(), 150, y); y += 16; x.fillRect(150, y, 1148, 2); y += 48; for (const [a, b] of rows) { if (a) t(a, px(700, 37), 46); if (b) t(b, px(400, 36), 46); y += 40; } y += 84; } }));
   // ---- sizes. "full" is where the page sits when you are reading it, "far" is the monitor seen from the desk
   let W = 1, H = 1, level = 0, track = null, was = '', full = {}, far = {}, phone = false, f = 1; const GR = GLASS.w / GLASS.h;
   const SHARP = small ? [3, 2.5, 2] : [1.5, 1.25, 1], size = () => { W = innerWidth; H = innerHeight; B.size(W, H, Math.min(devicePixelRatio, SHARP[level]), !small && !level); if (was === W + 'x' + H) return; was = W + 'x' + H; phone = W < 760 || W / H < 1; f = H * (W < H ? .80 : 1.02);
